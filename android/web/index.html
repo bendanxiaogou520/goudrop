@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>玽传</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-2: #E5E5EA;
+      --glass: rgba(242, 242, 247, 0.86);
+      --text: #000000;
+      --text-2: #636366;
+      --text-3: #8E8E93;
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --green: #34C759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --orange: #FF9500;
+      --red: #FF3B30;
+      --sep: rgba(60, 60, 67, 0.12);
+      --safe-top: 28px;
+      --safe-bot: 18px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-2: #2C2C2E;
+      --glass: rgba(28, 28, 30, 0.86);
+      --text: #FFFFFF;
+      --text-2: #AEAEB2;
+      --text-3: #8E8E93;
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --green: #30D158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --orange: #FF9F0A;
+      --red: #FF453A;
+      --sep: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      padding-bottom: calc(var(--safe-bot) + 28px);
+      line-height: 1.45;
+    }
+
+    button, input, textarea { font-family: inherit; color: inherit; }
+
+    .svg-icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Sticky glass header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(var(--safe-top) + 10px) 16px 12px;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--sep);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 30px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: none;
+      background: var(--surface);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn:active { opacity: 0.72; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    .pill-btn.online .dot { background: var(--green); }
+
+    .container {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .ip-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ip-drawer.open { display: flex; }
+
+    .ip-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-field {
+      flex: 1;
+      height: 40px;
+      border: none;
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 0 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary:active { opacity: 0.8; }
+
+    /* Big dual action grid */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .big-action {
+      appearance: none;
+      border: none;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .big-action:active {
+      transform: scale(0.97);
+      background: var(--surface-2);
+    }
+
+    .big-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .big-icon.alt {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .big-label {
+      font-size: 15.5px;
+      font-weight: 650;
+    }
+
+    .big-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* Section header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-size: 16px;
+      font-weight: 650;
+      margin: 0;
+    }
+
+    .link-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 550;
+      padding: 4px 0;
+    }
+
+    /* Text box */
+    .text-area {
+      width: 100%;
+      min-height: 82px;
+      border: none;
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 12px;
+      font-size: 14.5px;
+      resize: none;
+      outline: none;
+    }
+
+    .text-foot {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-soft {
+      appearance: none;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Upload progress list */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .q-row {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 550;
+    }
+
+    .q-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-pct { color: var(--accent); flex-shrink: 0; }
+    .q-pct.ok { color: var(--green); }
+    .q-pct.err { color: var(--red); }
+
+    .q-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .q-bar-bg {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .q-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.12s linear;
+    }
+
+    /* History */
+    .h-item {
+      padding: 11px 0;
+      border-bottom: 0.5px solid var(--sep);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .h-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .h-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .h-ico.in { background: var(--green-soft); color: var(--green); }
+
+    .h-body { flex: 1; min-width: 0; }
+
+    .h-title {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .h-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .h-text {
+      margin-top: 5px;
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .foot-ip {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-3);
+      padding: 4px 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translate(-50%, -24px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 550;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 88vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <defs>
+      <g id="ic-photo"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-8 8"/></g>
+      <g id="ic-file"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7Z"/><polyline points="14 2 14 7 19 7"/></g>
+      <g id="ic-refresh"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></g>
+      <g id="ic-msg"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></g>
+      <g id="ic-play"><polygon points="6 4 20 12 6 20 6 4"/></g>
+      <g id="ic-send"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></g>
+      <g id="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></g>
+    </defs>
+  </svg>
+
+  <header class="header">
+    <div class="header-top">
+      <h1 class="title">玽传</h1>
+      <div class="header-actions">
+        <button id="btnPcPill" class="pill-btn" type="button">
+          <span class="dot"></span>
+          <span id="pcText">寻找电脑中...</span>
+        </button>
+        <button id="btnTheme" class="pill-btn" type="button" aria-label="切换深浅色">
+          <svg class="svg-icon" style="width:16px;height:16px" viewBox="0 0 24 24"><use href="#ic-sun"/></svg>
+        </button>
+        <button id="btnScan" class="pill-btn" type="button" aria-label="重搜">
+          <svg class="svg-icon" style="width:16px;height:16px" viewBox="0 0 24 24"><use href="#ic-refresh"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Optional manual IP -->
+    <section id="ipDrawer" class="card ip-drawer">
+      <div style="font-size:13px;color:var(--text-2)">
+        若校园网隔离广播，可把电脑「玽传」底部显示的局域网 IP 填到下面直连：
+      </div>
+      <div class="ip-row">
+        <input id="manualIpInput" class="input-field" type="text" placeholder="电脑 IP（如 192.168.1.100）" />
+        <button id="btnSaveIp" class="btn-primary" type="button">连接</button>
+      </div>
+    </section>
+
+    <!-- Big Action Buttons -->
+    <div class="action-grid">
+      <button id="btnPickMedia" class="big-action" type="button">
+        <div class="big-icon">
+          <svg class="svg-icon" viewBox="0 0 24 24"><use href="#ic-photo"/></svg>
+        </div>
+        <div>
+          <div class="big-label">发照片 / 视频</div>
+          <div class="big-sub">原画直传电脑图片/phone</div>
+        </div>
+      </button>
+
+      <button id="btnPickFiles" class="big-action" type="button">
+        <div class="big-icon alt">
+          <svg class="svg-icon" viewBox="0 0 24 24"><use href="#ic-file"/></svg>
+        </div>
+        <div>
+          <div class="big-label">发任意文件</div>
+          <div class="big-sub">文档/安装包直达电脑下载</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Active upload progress -->
+    <section id="queueCard" class="card" style="display:none">
+      <div class="sec-head">
+        <h2 class="sec-title">正在发送</h2>
+      </div>
+      <div id="queueList" class="queue-list"></div>
+    </section>
+
+    <!-- Send text / link -->
+    <section class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">发文字 / 链接给电脑</h2>
+      </div>
+      <textarea id="textInput" class="text-area" placeholder="输入文字、链接，发送后直接进电脑剪贴板..."></textarea>
+      <div class="text-foot">
+        <button id="btnPasteSend" class="btn-soft" type="button">粘贴并发送</button>
+        <button id="btnSendText" class="btn-primary" type="button">
+          <svg class="svg-icon" style="width:16px;height:16px" viewBox="0 0 24 24"><use href="#ic-send"/></svg>
+          <span>发送</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">互传记录</h2>
+        <button id="btnClear" class="link-btn" type="button">清空</button>
+      </div>
+      <div id="historyBox"></div>
+    </section>
+
+    <div id="footIp" class="foot-ip">本机 IP：检测中... · 也可在相册点「分享 → 玽传」直发电脑</div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const uploadTasks = new Map();
+    let toastTimer = null;
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('goudrop-mobile-theme', t);
+    }
+    applyTheme(localStorage.getItem('goudrop-mobile-theme') || 'light');
+    $('btnTheme').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    window.__setSafeInsets = (topDp, botDp) => {
+      document.documentElement.style.setProperty('--safe-top', Math.max(20, topDp) + 'px');
+      document.documentElement.style.setProperty('--safe-bot', Math.max(14, botDp) + 'px');
+    };
+
+    window.__onToast = (msg) => {
+      $('toast').textContent = msg;
+      $('toast').classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
+    };
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function formatBytes(b) {
+      if (!Number.isFinite(b) || b <= 0) return '';
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+      return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    window.__onUploadProgress = (info) => {
+      uploadTasks.set(info.id, info);
+      $('queueCard').style.display = 'block';
+      const arr = Array.from(uploadTasks.values()).reverse().slice(0, 8);
+      $('queueList').innerHTML = arr.map((t) => `
+        <div class="q-row">
+          <div class="q-top">
+            <span class="q-name">${escapeHtml(t.name)}</span>
+            <span class="q-pct ${t.status === 'ok' ? 'ok' : (t.status === 'err' ? 'err' : '')}">${t.status === 'ok' ? '完成' : (t.status === 'err' ? '失败' : (t.pct + '%'))}</span>
+          </div>
+          <div class="q-sub">${formatBytes(t.size) ? formatBytes(t.size) + ' · ' : ''}${escapeHtml(t.message || '')}</div>
+          <div class="q-bar-bg"><div class="q-bar" style="width:${t.pct}%"></div></div>
+        </div>
+      `).join('');
+    };
+
+    window.__onState = (st) => {
+      const pill = $('btnPcPill');
+      if (st.pcOnline && st.pcIp) {
+        pill.classList.add('online');
+        $('pcText').textContent = `${st.pcName || '电脑'} · 已连接`;
+      } else {
+        pill.classList.remove('online');
+        $('pcText').textContent = '点我连电脑 IP';
+      }
+      if ((st.manualPcIp || st.lastPcIp) && !$('manualIpInput').value) {
+        $('manualIpInput').value = st.manualPcIp || st.lastPcIp;
+      }
+
+      const ips = (st.localIps || []).join(' / ') || '无 Wi-Fi';
+      $('footIp').textContent = `手机 IP：${ips} · 相册/微信点「分享 → 玽传」可直发电脑`;
+
+      const hist = st.history || [];
+      if (!hist.length) {
+        $('historyBox').innerHTML = '<div style="text-align:center;color:var(--text-3);font-size:13px;padding:18px 0">暂无互传记录，选张照片试试看</div>';
+        return;
+      }
+
+      $('historyBox').innerHTML = hist.map((item) => {
+        const isIn = item.dir === 'in';
+        const iconId = item.kind === 'text' ? '#ic-msg' : (item.kind === 'image' ? '#ic-photo' : (item.kind === 'video' ? '#ic-play' : '#ic-file'));
+        const dirText = isIn ? '电脑发来' : '发给电脑';
+        const sizeStr = (item.kind !== 'text' && formatBytes(item.size)) ? formatBytes(item.size) + ' · ' : '';
+        const textHtml = item.kind === 'text' && item.text
+          ? `<div class="h-text" data-copy="${escapeHtml(item.text)}">${escapeHtml(item.text)}</div>`
+          : '';
+
+        return `
+          <div class="h-item">
+            <div class="h-ico ${isIn ? 'in' : ''}">
+              <svg class="svg-icon" style="width:18px;height:18px" viewBox="0 0 24 24"><use href="${iconId}"/></svg>
+            </div>
+            <div class="h-body">
+              <div class="h-title">${dirText} · ${escapeHtml(item.name)}</div>
+              ${textHtml}
+              <div class="h-meta">${sizeStr}${escapeHtml(item.locationLabel || '')} · ${formatTime(item.ts)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    $('historyBox').addEventListener('click', (e) => {
+      const el = e.target.closest('[data-copy]');
+      if (el && window.GouDropBridge) {
+        window.GouDropBridge.copyText(el.dataset.copy);
+      }
+    });
+
+    $('btnPcPill').addEventListener('click', () => $('ipDrawer').classList.toggle('open'));
+    $('btnScan').addEventListener('click', () => window.GouDropBridge && window.GouDropBridge.scanNow());
+    $('btnSaveIp').addEventListener('click', () => {
+      const ip = $('manualIpInput').value.trim();
+      if (window.GouDropBridge) {
+        const ok = window.GouDropBridge.setManualPcIp(ip);
+        if (ok) {
+          $('ipDrawer').classList.remove('open');
+          window.__onToast('已保存并尝试连接电脑');
+        } else {
+          window.__onToast('请输入正确的 IP，例如 192.168.1.100');
+        }
+      }
+    });
+
+    $('btnPickMedia').addEventListener('click', () => window.GouDropBridge && window.GouDropBridge.pickMedia());
+    $('btnPickFiles').addEventListener('click', () => window.GouDropBridge && window.GouDropBridge.pickFiles());
+    $('btnClear').addEventListener('click', () => window.GouDropBridge && window.GouDropBridge.clearHistory());
+
+    $('btnSendText').addEventListener('click', () => {
+      const t = $('textInput').value;
+      if (!t.trim()) return window.__onToast('请先输入文字或链接');
+      if (window.GouDropBridge) {
+        window.GouDropBridge.sendText(t);
+        $('textInput').value = '';
+      }
+    });
+
+    $('btnPasteSend').addEventListener('click', () => {
+      if (!window.GouDropBridge) return;
+      const clip = window.GouDropBridge.getClipboard();
+      if (!clip || !clip.trim()) return window.__onToast('手机剪贴板为空');
+      window.GouDropBridge.sendText(clip);
+    });
+
+    if (window.GouDropBridge) {
+      try { window.__onState(JSON.parse(window.GouDropBridge.getState())); } catch {}
+    }
+  </script>
+</body>
+</html>

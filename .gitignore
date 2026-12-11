@@ -1,0 +1,12 @@
+keys/
+keystore.properties
+dist/
+build/
+.gradle/
+*.apk
+*.exe
+*.jks
+beacon-config.json
+last-*.json
+history.json
+tray-settings.json

@@ -1,0 +1,64 @@
+apply plugin: 'com.android.application'
+
+def ksFile = rootProject.file('keystore.properties')
+def ks = new Properties()
+def hasReleaseKeystore = ksFile.exists()
+if (hasReleaseKeystore) {
+    ks.load(new FileInputStream(ksFile))
+    hasReleaseKeystore = ks['storeFile'] && rootProject.file(ks['storeFile']).exists()
+}
+
+android {
+    namespace 'com.goudrop.transfer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.goudrop.transfer"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile rootProject.file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        encoding = 'UTF-8'
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}
+
+tasks.register('copyWebAsset', Copy) {
+    from rootProject.file('web')
+    include 'index.html'
+    into layout.projectDirectory.dir('src/main/assets')
+}
+
+tasks.named('preBuild').configure { dependsOn 'copyWebAsset' }
