@@ -1,70 +1,72 @@
-# goudrop（玽传）
+# goudrop
 
-> 手机 ⇄ 电脑双端无损互传工具：零登录、不走第三方云盘、局域网 `53318` 自动发现 + 可选私有 Gist 云信标跨网段找回电脑。
-> **GouDrop** — Lossless PC ↔ Android LAN & cross-subnet file/clipboard transfer (Zero-dependency Node.js server + Windows tray widget + Apple iOS HIG Android app).
+English | [简体中文](./README.zh-CN.md)
 
-## 功能特性
+> Lossless PC ↔ Android LAN & cross-subnet file and clipboard transfer tool — zero accounts, no cloud drive middleman, automatic `53318` discovery, plus optional private GitHub Gist beacon for campus/NAT networks.
 
-- **电脑端全自动免确认接收**：照片/视频自动归档至 `Pictures\phone\`，其他文件存至 `Downloads\`，纯文字自动写入系统剪贴板。
-- **安卓端原生体验**：Apple iOS HIG 浅/深色自适应界面，支持 App 内选图/发文件/发文字、系统「分享 → 玽传」直发电脑，收到的照片自动入系统相册（`Pictures/玽传`）。
-- **Windows 灵动状态小胶囊（`PhoneStatusTray.cs`）**：原生 C# 系统托盘 + 桌面可拖动小胶囊，实时显示无线 ADB 连接状态与快捷打开控制面板。
-- **可选私有 Gist 云信标**：校园网禁用 UDP 广播或跨网段时，可按需配置自己的 GitHub 私有 Gist 实现跨网段发现。
-- **无私钥即可编译**：Android 工程 `app/build.gradle` 在未配置 `keystore.properties` 时自动回退 Debug 签名，克隆源码即可直接构建。
+## Features
 
-## 目录结构
+- **Zero-Confirmation Auto-Receive (PC)**: Photos and videos automatically route to `Pictures\phone\`, other files to `Downloads\`, and plain text directly to your system clipboard.
+- **Native Android App (Apple iOS HIG)**: Adaptive Light/Dark UI supporting in-app media/file/text picking, Android system **Share → GouDrop** direct send, and automatic `MediaStore` album insertion (`Pictures/玽传`).
+- **Windows Floating Status Pill (`PhoneStatusTray.cs`)**: Dependency-free C# system tray + draggable desktop status pill showing live wireless ADB connection status and quick launch to the web console.
+- **Optional Private Gist Beacon**: When UDP broadcast is blocked (e.g. campus Wi-Fi or cross-subnet), configure your own private GitHub Gist so the Android app can locate your PC's latest LAN IP automatically.
+- **Keystore-Free Debug Builds**: `android/app/build.gradle` automatically falls back to debug signing when `keystore.properties` is absent — clone and build right away.
+
+## Directory Structure
 
 ```text
 goudrop/
 ├── pc/
-│   ├── server.mjs           # 零依赖 Node.js 服务（UI 127.0.0.1:19876 + 互传 0.0.0.0:53318 + UDP 发现）
-│   ├── index.html           # 电脑端 Apple 风控制面板
-│   ├── PhoneStatusTray.cs   # Windows 原生托盘与桌面悬浮状态胶囊源码
-│   ├── launch.ps1           # 后台检测并拉起服务
-│   └── launch.vbs           # 无窗口静默启动入口
-├── android/                 # Android 工程源码（包名 com.goudrop.transfer）
+│   ├── server.mjs           # Zero-dependency Node.js server (UI 127.0.0.1:19876 + Transfer 0.0.0.0:53318 + UDP)
+│   ├── index.html           # Apple-style desktop web console
+│   ├── PhoneStatusTray.cs   # Windows native tray & draggable status pill source
+│   ├── launch.ps1           # Background server launcher
+│   └── launch.vbs           # Windowless silent launcher
+├── android/                 # Android project (package: com.goudrop.transfer)
 │   ├── app/src/main/
 │   ├── build.gradle
 │   └── build.bat
 ├── .gitignore
 ├── LICENSE
-└── README.md
+├── README.md
+└── README.zh-CN.md
 ```
 
-## 快速开始
+## Quick Start
 
-### 1. 启动电脑端
+### 1. Start the PC Server
 
-要求 Node.js 18+：
+Requires Node.js 18+:
 
 ```powershell
 cd pc
-# 可选：自定义配对口令（建议生产环境修改默认值）
+# Optional: set a custom shared token (recommended outside trusted home LANs)
 $env:GOUDROP_TOKEN = "your-custom-token"
 node server.mjs
 ```
 
-或运行 `launch.ps1` / 双击 `launch.vbs` 无窗口静默启动，浏览器访问 `http://127.0.0.1:19876` 即可看到控制面板。
+Or run `launch.ps1` / double-click `launch.vbs` for silent background startup, then open `http://127.0.0.1:19876` in your browser.
 
-如需编译桌面悬浮状态胶囊 `PhoneStatusTray.exe`（Windows 自带 .NET Framework `csc.exe`，无需额外 IDE）：
+To compile the optional Windows tray & floating pill (`PhoneStatusTray.exe`) using the built-in .NET Framework `csc.exe`:
 
 ```powershell
-C:\Windows\Microsoft.NET\Framework644.0.30319\csc.exe /target:winexe /out:pc\PhoneStatusTray.exe pc\PhoneStatusTray.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:pc\PhoneStatusTray.exe pc\PhoneStatusTray.cs
 ```
 
-### 2. 编译安卓端
+### 2. Build the Android App
 
 ```bash
 cd android
 gradle assembleDebug
 ```
 
-若使用本地离线工具链，可按 `android/build.bat` 约定设置 `JAVA_HOME`、`ANDROID_HOME` 与 Gradle 路径；未提供 `keystore.properties` 时会自动使用 Debug 签名打包，**本仓库不包含任何个人签名密钥**。
+If using a local offline toolchain, adjust `JAVA_HOME`, `ANDROID_HOME`, and Gradle paths in `android/build.bat`. No private signing keys are included in this repository.
 
-### 3. 安全与可选云信标说明
+### 3. Security & Optional Cloud Beacon
 
-- 默认共享校验口令为 `goudrop-v1-change-me`，公开网络使用前请务必在电脑端设置 `GOUDROP_TOKEN` 环境变量，并同步修改 `GouDropServer.java` 中的 `TOKEN` 常量。
-- 如需跨网段云信标发现：电脑端同目录创建 `beacon-config.json`（`{"gistId": "<你的私有GistID>"}`）并登录 `gh` CLI；安卓端在 `GouDropServer.java` 的 `BEACON_RAW_URL` 填入该 Gist 的 Raw 地址后重新编译。
+- Default shared token is `goudrop-v1-change-me`. Change `GOUDROP_TOKEN` on PC and `TOKEN` in `android/app/src/main/java/com/goudrop/transfer/GouDropServer.java` before using on shared networks.
+- For cross-subnet discovery via private Gist: create `pc/beacon-config.json` (`{"gistId": "<YOUR_PRIVATE_GIST_ID>"}`) with `gh` CLI signed in, and paste that Gist's raw JSON URL into `BEACON_RAW_URL` in `GouDropServer.java`.
 
-## 许可证
+## License
 
 [MIT License](./LICENSE)
