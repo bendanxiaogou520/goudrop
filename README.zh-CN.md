@@ -5,6 +5,7 @@
   <p>零依赖 Node.js 服务端 · Windows 桌面悬浮状态胶囊 · Apple iOS HIG 安卓 App · 可选私有 Gist 云信标</p>
 
   <p>
+    <a href="https://github.com/bendanxiaogou520/goudrop/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/bendanxiaogou520/goudrop/ci.yml?style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI Status" /></a>
     <a href="https://github.com/bendanxiaogou520/goudrop/stargazers"><img src="https://img.shields.io/github/stars/bendanxiaogou520/=flat-square&logo=github" alt="GitHub Stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-007AFF?style=flat-square" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 18+" />

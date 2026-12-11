@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Syntax check PC server & verify repository structure
+        run: |
+          node --check pc/server.mjs
+          test -s pc/index.html
+          test -s pc/PhoneStatusTray.cs
+          test -s android/app/build.gradle
+          test -s android/app/src/main/AndroidManifest.xml
+      - name: Ensure no private keys or runtime artifacts are tracked
+        run: |
+          ! find . -maxdepth 4 \( -name "*.jks" -o -name "keystore.properties" -o -name "*.apk" -o -name "beacon-config.json" \) | grep -q .
