@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check PC server syntax
+        shell: pwsh
+        run: |
+          node --check pc/server.mjs
+
+      - name: Verify HTML embedded scripts and Android asset parity
+        shell: pwsh
+        run: |
+          node -e "
+            const fs = require('fs');
+            const vm = require('vm');
+            const crypto = require('crypto');
+            const files = [
+              'pc/index.html',
+              'android/web/index.html',
+              'android/app/src/main/assets/index.html',
+            ];
+            for (const f of files) {
+              const html = fs.readFileSync(f, 'utf8');
+              const blocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+              if (blocks.length === 0) throw new Error('No <script> block in ' + f);
+              blocks.forEach((m, i) => new vm.Script(m[1], { filename: f + '#script' + i }));
+              console.log('Script syntax OK:', f);
+            }
+            const h1 = crypto.createHash('sha256').update(fs.readFileSync('android/web/index.html')).digest('hex');
+            const h2 = crypto.createHash('sha256').update(fs.readFileSync('android/app/src/main/assets/index.html')).digest('hex');
+            if (h1 !== h2) {
+              throw new Error('Asset mismatch between android/web/index.html and android/app/src/main/assets/index.html');
+            }
+            console.log('SHA-256 parity OK:', h1);
+          "
+
+      - name: Compile Windows floating tray (zero warnings)
+        shell: pwsh
+        run: |
+          $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          if (-not (Test-Path $csc)) {
+            throw "csc.exe not found at $csc"
+          }
+          $outExe = Join-Path $env:RUNNER_TEMP "PhoneStatusTray.exe"
+          & $csc /nologo /warnaserror+ /target:winexe /optimize+ `
+            /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll `
+            /out:$outExe pc\PhoneStatusTray.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "Compiled successfully:" (Get-Item $outExe).Length "bytes"
+
+      - name: Privacy and tracked-artifact guard
+        shell: pwsh
+        run: |
+          $forbiddenFiles = Get-ChildItem -Recurse -File -Force | Where-Object {
+            $_.FullName -notmatch '\\\.git(\\|$)' -and (
+              $_.Name -match '\.(jks|apk|exe)$' -or
+              $_.Name -in @('keystore.properties', 'beacon-config.json', 'history.json', 'last-phone.json', 'last-litedrop-phone.json', 'tray-settings.json')
+            )
+          }
+          if ($forbiddenFiles.Count -gt 0) {
+            Write-Error ("Forbidden tracked artifact(s) found: " + ($forbiddenFiles.FullName -join ', '))
+            exit 1
+          }
+
+          $patterns = @(
+            'gist\.githubusercontent\.com/[^/\s]+/[0-9a-f]{32}',
+            'C:\\Users\\[^\\<"\s]+\\',
+            'C:\\antigravity\\',
+            'litedrop-v1-(?!change-me)[a-z0-9_-]+'
+          )
+          $targets = Get-ChildItem -Recurse -File | Where-Object {
+            $_.FullName -notmatch '\\\.git(\\|$)' -and
+            $_.FullName -notmatch '\\\.github\\workflows\\ci\.yml$' -and
+            $_.Extension -notin @('.png', '.jpg', '.jpeg', '.ico', '.webp')
+          }
+          $hits = @()
+          foreach ($file in $targets) {
+            $content = Get-Content -Raw -Encoding UTF8 -Path $file.FullName -ErrorAction SilentlyContinue
+            if (-not $content) { continue }
+            foreach ($pat in $patterns) {
+              if ($content -match $pat) {
+                $hits += "$($file.FullName) matched /$pat/"
+              }
+            }
+          }
+          if ($hits.Count -gt 0) {
+            Write-Error ("Privacy check failed:`n" + ($hits -join "`n"))
+            exit 1
+          }
+          Write-Host "Privacy and artifact guard passed."
